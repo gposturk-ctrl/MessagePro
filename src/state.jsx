@@ -60,6 +60,7 @@ export function AppProvider({ children }) {
 
   const socketRef = useRef(null);
   const activeRef = useRef(null);
+  const openChatRef = useRef(null);
   const meRef = useRef(null);
   const chatsRef = useRef([]);
   const typingTimers = useRef(new Map());
@@ -250,6 +251,37 @@ export function AppProvider({ children }) {
             /* audio geblokkeerd */
           }
         }
+
+        if (settingsRef.current.notifications && chatId !== activeRef.current) {
+          const chat = chatsRef.current.find((c) => c.id === chatId);
+          const title = chat?.name || 'Nieuw bericht';
+          const body =
+            message.text ||
+            (message.attachment?.name ? `Bijlage: ${message.attachment.name}` : 'Nieuw bericht');
+          const granted =
+            typeof window !== 'undefined' &&
+            'Notification' in window &&
+            window.Notification.permission === 'granted';
+          if (granted) {
+            try {
+              const note = new window.Notification(title, {
+                body,
+                tag: `chat-${chatId}`,
+                icon: chat?.avatar || meRef.current?.avatar || undefined,
+                silent: Boolean(settingsRef.current.sound),
+              });
+              note.onclick = () => {
+                window.focus();
+                openChatRef.current?.(chatId);
+                note.close();
+              };
+            } catch {
+              /* meldingen geblokkeerd */
+            }
+          } else if (typeof document !== 'undefined' && document.hidden) {
+            notify(`${title}: ${body}`);
+          }
+        }
       }
     });
 
@@ -388,6 +420,8 @@ export function AppProvider({ children }) {
     },
     [messagesByChat, loadMessages, markRead, notify],
   );
+
+  openChatRef.current = openChat;
 
   const loadMore = useCallback(
     async (chatId) => {

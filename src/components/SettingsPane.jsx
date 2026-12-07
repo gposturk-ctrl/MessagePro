@@ -199,7 +199,17 @@ export default function SettingsPane() {
             label="Meldingen"
             hint="Systeemmeldingen bij nieuwe berichten."
             checked={Boolean(settings.notifications)}
-            onChange={(value) => updateSettings({ notifications: value })}
+            onChange={(value) => {
+              if (
+                value &&
+                typeof window !== 'undefined' &&
+                'Notification' in window &&
+                window.Notification.permission === 'default'
+              ) {
+                window.Notification.requestPermission().catch(() => {});
+              }
+              updateSettings({ notifications: value });
+            }}
           />
           <Toggle
             label="Geluid"
