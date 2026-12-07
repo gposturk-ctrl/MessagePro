@@ -65,7 +65,7 @@
   content: '';
   position: fixed;
   inset: -20%;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(38% 42% at 18% 12%, var(--ambient-a), transparent 68%),
@@ -97,10 +97,8 @@
   }
 }
 
-.app-shell > * {
-  position: relative;
-  z-index: 1;
-}
+/* De lichtbron ligt achter de inhoud (z-index: -1) en panelen houden hun
+eigen stapeling, zodat overlays en modals er altijd bovenop blijven. */
 
 /* --------------------------------------------------------------------------
    Zwevende glaspanelen
@@ -483,7 +481,7 @@
   content: '';
   position: absolute;
   inset: -18%;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(34% 38% at 22% 18%, var(--ambient-a), transparent 68%),
@@ -504,7 +502,6 @@
 
 .auth-screen > * {
   position: relative;
-  z-index: 1;
 }
 
 .auth-card {
