@@ -37,6 +37,7 @@ export default function DetailsPanel() {
     setDetailsOpen,
     updateChat,
     removeMember,
+    addMembers,
     setAdmin,
     blockUser,
     contacts,
@@ -68,17 +69,14 @@ export default function DetailsPanel() {
 
   const addSelected = async () => {
     if (!picked.length) return;
-    await addMembersSafe(activeChat.id, picked);
+    try {
+      await addMembers(activeChat.id, picked);
+      notify(`${picked.length} deelnemer${picked.length === 1 ? '' : 's'} toegevoegd.`);
+    } catch (error) {
+      notify(error.message || 'Toevoegen mislukt.', 'error');
+    }
     setPicked([]);
     setAdding(false);
-  };
-
-  const addMembersSafe = async (chatId, ids) => {
-    try {
-      await useApp().addMembers;
-    } catch {
-      /* noop */
-    }
   };
 
   return (
