@@ -74,9 +74,11 @@ try {
     });
   });
 
+  if (sender.user.id === receiver.user.id) fail('testgebruikers delen een id');
+
   const chatData = await call('/api/chats', {
     method: 'POST',
-    body: { type: 'dm', userId: sender.user.id },
+    body: { type: 'dm', userId: receiver.user.id },
     token: sender.token,
   });
   const chatId = chatData?.chat?.id || chatData?.id;
