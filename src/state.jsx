@@ -184,7 +184,9 @@ export function AppProvider({ children }) {
     if (!me?.id) return undefined;
     const socket = io({
       auth: { token: getToken() },
-      transports: ['websocket', 'polling'],
+      // Polling eerst: de hosting-edge weigert directe WebSocket-upgrades;
+      // Socket.IO upgradet daarna alsnog wanneer dat wel ondersteund wordt.
+      transports: ['polling', 'websocket'],
       reconnectionDelay: 800,
     });
     socketRef.current = socket;
