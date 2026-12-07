@@ -13,19 +13,24 @@ export default function NewChatModal({ onClose }) {
   const [groupName, setGroupName] = useState('');
   const [picked, setPicked] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     const query = term.trim();
     if (query.length < 1) {
       setPeople([]);
+      setSearching(false);
       return undefined;
     }
+    setSearching(true);
     const timer = window.setTimeout(async () => {
       try {
         const data = await api(`/api/users/search?q=${encodeURIComponent(query)}`);
         setPeople(data.users || []);
       } catch {
         setPeople([]);
+      } finally {
+        setSearching(false);
       }
     }, 240);
     return () => window.clearTimeout(timer);
@@ -124,7 +129,7 @@ export default function NewChatModal({ onClose }) {
         />
       </div>
 
-      {term.trim() && people.length === 0 ? (
+      {term.trim() && !searching && people.length === 0 ? (
         <button
           type="button"
           className="btn ghost full sm"
