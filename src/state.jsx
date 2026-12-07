@@ -54,7 +54,7 @@ export function AppProvider({ children }) {
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [starred, setStarred] = useState([]);
-  const [uploading, setUploading] = useState(null);
+  const [uploading, setUploading] = useState({});
   const [focusMessageId, setFocusMessageId] = useState(null);
   const [composerPrefill, setComposerPrefill] = useState(null);
 
@@ -454,12 +454,16 @@ export function AppProvider({ children }) {
 
   const uploadAndSend = useCallback(
     async (chatId, file, { duration = 0, replyTo = null, text = '' } = {}) => {
-      setUploading({ name: file.name, progress: 0 });
+      setUploading((prev) => ({ ...prev, [chatId]: { name: file.name, progress: 0 } }));
       try {
         const uploaded = await uploadFile(file, (progress) =>
-          setUploading({ name: file.name, progress }),
+          setUploading((prev) => ({ ...prev, [chatId]: { name: file.name, progress } })),
         );
-        setUploading(null);
+        setUploading((prev) => {
+          const next = { ...prev };
+          delete next[chatId];
+          return next;
+        });
         const type =
           uploaded.kind === 'image'
             ? 'image'
@@ -475,7 +479,11 @@ export function AppProvider({ children }) {
           replyTo,
         });
       } catch (err) {
-        setUploading(null);
+        setUploading((prev) => {
+          const next = { ...prev };
+          delete next[chatId];
+          return next;
+        });
         notify(err.message || 'Uploaden mislukt.', 'error');
         return null;
       }
