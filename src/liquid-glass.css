@@ -1,0 +1,624 @@
+/* ==========================================================================
+   MessagePro — Liquid Glass laag
+   Doorschijnend glas, lichtbreking en speculaire randen bovenop het
+   bestaande obsidiaan & champagne design. Alleen visueel: geen layout- of
+   gedragswijzigingen.
+   ========================================================================== */
+
+:root {
+  --glass-blur: 26px;
+  --glass-sat: 175%;
+
+  --glass-1: rgba(20, 26, 36, 0.58);
+  --glass-2: rgba(28, 35, 47, 0.5);
+  --glass-3: rgba(255, 255, 255, 0.055);
+
+  --glass-edge: rgba(255, 255, 255, 0.13);
+  --glass-edge-strong: rgba(255, 255, 255, 0.24);
+  --glass-sheen: rgba(255, 255, 255, 0.14);
+  --glass-sheen-soft: rgba(255, 255, 255, 0.03);
+
+  --glass-shadow: 0 26px 60px -18px rgba(0, 0, 0, 0.66), 0 4px 14px rgba(0, 0, 0, 0.3);
+  --glass-inner: inset 0 1px 0 var(--glass-edge-strong), inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05), inset -1px 0 0 rgba(255, 255, 255, 0.05);
+
+  --glass-gold-rim: inset 0 1px 0 rgba(255, 232, 186, 0.42), 0 0 0 1px rgba(217, 180, 106, 0.22),
+    0 14px 34px -14px rgba(217, 180, 106, 0.4);
+
+  --ambient-a: rgba(217, 180, 106, 0.5);
+  --ambient-b: rgba(96, 128, 255, 0.42);
+  --ambient-c: rgba(72, 200, 178, 0.34);
+}
+
+[data-theme='light'] {
+  --glass-1: rgba(255, 255, 255, 0.6);
+  --glass-2: rgba(255, 255, 255, 0.72);
+  --glass-3: rgba(255, 255, 255, 0.5);
+
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-edge-strong: rgba(255, 255, 255, 0.95);
+  --glass-sheen: rgba(255, 255, 255, 0.9);
+  --glass-sheen-soft: rgba(255, 255, 255, 0.35);
+
+  --glass-shadow: 0 24px 54px -20px rgba(58, 48, 26, 0.34), 0 3px 12px rgba(58, 48, 26, 0.1);
+  --glass-inner: inset 0 1px 0 var(--glass-edge-strong), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+
+  --glass-gold-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(168, 132, 47, 0.22),
+    0 12px 28px -14px rgba(168, 132, 47, 0.34);
+
+  --ambient-a: rgba(217, 180, 106, 0.62);
+  --ambient-b: rgba(120, 148, 255, 0.42);
+  --ambient-c: rgba(126, 214, 196, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   Ambient lichtbron achter het glas
+   -------------------------------------------------------------------------- */
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(140% 120% at 50% 0%, #0d1118 0%, #080a0e 58%, #05070a 100%);
+}
+
+.app-shell::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 18% 12%, var(--ambient-a), transparent 68%),
+    radial-gradient(42% 46% at 84% 22%, var(--ambient-b), transparent 70%),
+    radial-gradient(46% 50% at 62% 88%, var(--ambient-c), transparent 72%),
+    radial-gradient(30% 34% at 8% 78%, var(--ambient-a), transparent 70%);
+  filter: blur(58px) saturate(135%);
+  opacity: 0.55;
+  animation: glassDrift 34s ease-in-out infinite alternate;
+}
+
+[data-theme='light'] .app-shell {
+  background: radial-gradient(140% 120% at 50% 0%, #fbf9f4 0%, #f3efe7 60%, #ece7dd 100%);
+}
+
+[data-theme='light'] .app-shell::before {
+  opacity: 0.42;
+}
+
+@keyframes glassDrift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) scale(1.03);
+  }
+}
+
+.app-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Zwevende glaspanelen
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 901px) {
+  .app-shell {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .app-shell .rail {
+    border-radius: 26px;
+    border-right: 0;
+  }
+
+  .app-shell .chat-pane,
+  .app-shell .details-pane {
+    border-radius: 26px;
+    border: 1px solid var(--glass-edge);
+    overflow: hidden;
+  }
+}
+
+.rail,
+.list-column,
+.chat-pane,
+.details-pane,
+.settings-pane {
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+
+.rail {
+  background:
+    linear-gradient(165deg, var(--glass-sheen) 0%, var(--glass-sheen-soft) 32%, transparent 62%),
+    var(--glass-1);
+  border-right: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+
+[data-theme='light'] .rail {
+  background:
+    linear-gradient(165deg, var(--glass-sheen) 0%, var(--glass-sheen-soft) 34%, transparent 64%),
+    var(--glass-1);
+  border-right: 1px solid var(--glass-edge);
+}
+
+.list-column {
+  background:
+    linear-gradient(160deg, var(--glass-sheen) 0%, transparent 42%),
+    var(--glass-2);
+  border-right: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+
+.chat-pane {
+  background:
+    linear-gradient(158deg, var(--glass-sheen) 0%, var(--glass-sheen-soft) 26%, transparent 55%),
+    color-mix(in srgb, var(--glass-1) 72%, transparent);
+}
+
+[data-theme='light'] .chat-pane {
+  background:
+    linear-gradient(158deg, var(--glass-sheen) 0%, var(--glass-sheen-soft) 28%, transparent 58%),
+    color-mix(in srgb, var(--glass-2) 74%, transparent);
+}
+
+.details-pane {
+  background:
+    linear-gradient(160deg, var(--glass-sheen) 0%, transparent 40%),
+    var(--glass-2);
+  border-left: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+
+.settings-pane {
+  background:
+    linear-gradient(160deg, var(--glass-sheen) 0%, transparent 40%),
+    var(--glass-2);
+}
+
+/* Kop en voet van panelen: glas dat in elkaar overloopt */
+.list-head,
+.chat-header {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--glass-3) 90%, transparent), transparent);
+  border-bottom: 1px solid var(--glass-edge);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* --------------------------------------------------------------------------
+   Rail-knoppen als glaskralen
+   -------------------------------------------------------------------------- */
+
+.rail-btn {
+  border-radius: 16px;
+  transition: background 0.2s ease, box-shadow 0.24s ease, transform 0.16s ease;
+}
+
+.rail-btn:hover {
+  background: linear-gradient(160deg, var(--glass-sheen), transparent 70%), var(--glass-3);
+  box-shadow: var(--glass-inner);
+}
+
+.rail-btn.active {
+  background:
+    linear-gradient(160deg, rgba(255, 233, 190, 0.26), rgba(217, 180, 106, 0.08) 60%, transparent),
+    color-mix(in srgb, var(--gold) 14%, transparent);
+  box-shadow: var(--glass-gold-rim);
+}
+
+.rail-brand {
+  border-radius: 15px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 26px -8px rgba(217, 180, 106, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   Gesprekkenlijst
+   -------------------------------------------------------------------------- */
+
+.chat-item {
+  border-radius: 18px;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease, transform 0.18s ease;
+}
+
+.chat-item:hover {
+  background: linear-gradient(160deg, var(--glass-sheen), transparent 72%), var(--glass-3);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+
+.chat-item.active {
+  background:
+    linear-gradient(160deg, rgba(255, 233, 190, 0.2), rgba(217, 180, 106, 0.06) 58%, transparent),
+    color-mix(in srgb, var(--glass-3) 80%, transparent);
+  border-color: rgba(217, 180, 106, 0.3);
+  box-shadow: var(--glass-gold-rim);
+}
+
+.search-field,
+.chat-search-bar {
+  border-radius: 999px;
+}
+
+.search-field {
+  background: linear-gradient(160deg, var(--glass-sheen), transparent 68%), var(--glass-3);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+
+.filter-row .chip {
+  border-radius: 999px;
+}
+
+.chip {
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(160deg, var(--glass-sheen-soft), transparent 70%), var(--glass-3);
+}
+
+/* --------------------------------------------------------------------------
+   Berichtbubbels als glas
+   -------------------------------------------------------------------------- */
+
+.bubble {
+  border-radius: 20px;
+  background:
+    linear-gradient(158deg, var(--glass-sheen) 0%, transparent 52%),
+    color-mix(in srgb, var(--glass-2) 88%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-strong), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+.msg-row.theirs .bubble {
+  border-bottom-left-radius: 7px;
+}
+
+.msg-row.ours .bubble {
+  background:
+    linear-gradient(158deg, rgba(255, 236, 196, 0.22) 0%, transparent 54%),
+    linear-gradient(150deg, rgba(46, 68, 54, 0.78) 0%, rgba(30, 45, 38, 0.72) 60%, rgba(24, 36, 30, 0.7) 100%);
+  border-color: rgba(217, 180, 106, 0.3);
+  border-bottom-right-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 238, 200, 0.3), 0 12px 28px -16px rgba(217, 180, 106, 0.55);
+}
+
+[data-theme='light'] .msg-row.ours .bubble {
+  background:
+    linear-gradient(158deg, rgba(255, 255, 255, 0.85) 0%, transparent 56%),
+    linear-gradient(150deg, rgba(238, 246, 233, 0.92) 0%, rgba(228, 240, 222, 0.9) 100%);
+}
+
+.reply-quote,
+.reaction-chip,
+.msg-reactions {
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--glass-sheen-soft), transparent 70%), var(--glass-3);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.reaction-chip {
+  border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   Composer: glazen capsule met focus-gloed
+   -------------------------------------------------------------------------- */
+
+.composer {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 34%, transparent));
+}
+
+.composer-inner {
+  border-radius: 999px;
+  padding: 8px 10px 8px 14px;
+  background:
+    linear-gradient(160deg, var(--glass-sheen) 0%, transparent 46%),
+    color-mix(in srgb, var(--glass-2) 92%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner), 0 20px 44px -22px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+.composer-inner:focus-within {
+  border-color: rgba(217, 180, 106, 0.42);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge-strong),
+    0 22px 50px -22px rgba(0, 0, 0, 0.7),
+    0 0 0 4px var(--gold-glow);
+}
+
+.send-btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -8px rgba(217, 180, 106, 0.6);
+}
+
+.send-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 14px 30px -8px rgba(217, 180, 106, 0.72);
+}
+
+.reply-bar,
+.upload-strip {
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--glass-sheen-soft), transparent 70%), var(--glass-3);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* --------------------------------------------------------------------------
+   Overlays: menu's, modals, popovers, lightbox, oproepen
+   -------------------------------------------------------------------------- */
+
+.ctx-menu,
+.attach-menu,
+.emoji-pop,
+.search-results,
+.modal,
+.lightbox {
+  border-radius: 22px;
+  background:
+    linear-gradient(160deg, var(--glass-sheen) 0%, transparent 48%),
+    color-mix(in srgb, var(--glass-1) 96%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+}
+
+.modal-backdrop {
+  background: rgba(4, 6, 10, 0.44);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+}
+
+[data-theme='light'] .modal-backdrop {
+  background: rgba(28, 24, 16, 0.22);
+}
+
+.ctx-menu button:hover,
+.attach-item:hover {
+  background: linear-gradient(160deg, var(--glass-sheen), transparent 72%), var(--glass-3);
+}
+
+.modal-head,
+.modal-foot {
+  border-color: var(--glass-edge);
+  background: linear-gradient(180deg, var(--glass-sheen-soft), transparent);
+}
+
+.call-overlay {
+  background: rgba(4, 6, 10, 0.55);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+}
+
+.call-stage,
+.call-audio-stage,
+.call-local {
+  border-radius: 24px;
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+
+.call-btn {
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Instellingen, details, statusupdates, lege staten
+   -------------------------------------------------------------------------- */
+
+.settings-card,
+.details-section,
+.star-row,
+.star-body,
+.result-item,
+.member-row,
+.media-cell,
+.file-card,
+.field-input,
+.edit-box,
+.danger-zone {
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--glass-sheen-soft), transparent 72%), var(--glass-3);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+
+.field-input,
+.edit-box textarea {
+  background: color-mix(in srgb, var(--glass-3) 70%, transparent);
+}
+
+.settings-card,
+.details-section {
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+.empty-mark,
+.chat-empty-mark,
+.star-mark,
+.splash-mark {
+  border-radius: 26px;
+  background:
+    linear-gradient(160deg, rgba(255, 236, 196, 0.26), transparent 60%),
+    color-mix(in srgb, var(--gold) 12%, transparent);
+  border: 1px solid rgba(217, 180, 106, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 208, 0.45), 0 18px 40px -20px rgba(217, 180, 106, 0.5);
+}
+
+.chat-empty {
+  background:
+    radial-gradient(60% 50% at 50% 18%, color-mix(in srgb, var(--glass-sheen) 60%, transparent), transparent 70%);
+}
+
+.details-head,
+.details-hero {
+  border-color: var(--glass-edge);
+}
+
+/* --------------------------------------------------------------------------
+   Auth: glaskaart boven een kleurige lichtbron
+   -------------------------------------------------------------------------- */
+
+.auth-screen {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(120% 110% at 20% 0%, #0e1219 0%, #080a0e 60%, #05070a 100%);
+}
+
+.auth-screen::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(34% 38% at 22% 18%, var(--ambient-a), transparent 68%),
+    radial-gradient(40% 44% at 82% 26%, var(--ambient-b), transparent 70%),
+    radial-gradient(42% 46% at 64% 86%, var(--ambient-c), transparent 72%);
+  filter: blur(64px) saturate(140%);
+  opacity: 0.6;
+  animation: glassDrift 30s ease-in-out infinite alternate;
+}
+
+[data-theme='light'] .auth-screen {
+  background: radial-gradient(120% 110% at 20% 0%, #fbf9f4 0%, #f2eee6 62%, #ebe6dc 100%);
+}
+
+[data-theme='light'] .auth-screen::before {
+  opacity: 0.45;
+}
+
+.auth-screen > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-card {
+  border-radius: 30px;
+  background:
+    linear-gradient(160deg, var(--glass-sheen) 0%, transparent 46%),
+    color-mix(in srgb, var(--glass-1) 94%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner), 0 40px 90px -30px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+}
+
+.auth-art {
+  border-radius: 30px;
+  background:
+    linear-gradient(160deg, var(--glass-sheen-soft), transparent 60%),
+    color-mix(in srgb, var(--glass-2) 70%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+
+.auth-tabs {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--glass-3) 80%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-strong);
+}
+
+.auth-tabs button.active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 20px -8px rgba(217, 180, 106, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   Knoppen en badges
+   -------------------------------------------------------------------------- */
+
+.btn {
+  border-radius: 999px;
+}
+
+.btn.primary,
+.auth-submit {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 12px 28px -12px rgba(217, 180, 106, 0.6);
+}
+
+.btn.ghost {
+  background: linear-gradient(160deg, var(--glass-sheen-soft), transparent 70%), var(--glass-3);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+
+.icon-btn {
+  border-radius: 999px;
+  transition: background 0.18s ease, box-shadow 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: linear-gradient(160deg, var(--glass-sheen), transparent 72%), var(--glass-3);
+  box-shadow: var(--glass-inner);
+}
+
+.rail-badge,
+.presence-dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Terugval en toegankelijkheid
+   -------------------------------------------------------------------------- */
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .rail,
+  .list-column,
+  .chat-pane,
+  .details-pane,
+  .settings-pane,
+  .composer-inner,
+  .bubble,
+  .ctx-menu,
+  .attach-menu,
+  .emoji-pop,
+  .search-results,
+  .modal,
+  .auth-card,
+  .auth-art {
+    background-color: color-mix(in srgb, var(--panel) 96%, transparent);
+  }
+
+  .app-shell::before,
+  .auth-screen::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before,
+  .auth-screen::before {
+    animation: none;
+  }
+}
+
+/* Subtielere glans voor wie minder contrast wil */
+@media (prefers-contrast: more) {
+  :root {
+    --glass-1: rgba(14, 18, 26, 0.94);
+    --glass-2: rgba(18, 23, 32, 0.92);
+    --glass-3: rgba(255, 255, 255, 0.1);
+    --glass-sheen: rgba(255, 255, 255, 0.06);
+  }
+
+  .bubble,
+  .composer-inner,
+  .chat-item.active {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+}
